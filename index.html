@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rebaixa Linha Gato — Consulta de Preço Ponta</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #dc2626;
+      --green: #15803d;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input, select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .contador {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .img-box {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+    }
+
+    .img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .badge-desc {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .corpo {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .nome {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    .preco-ant {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .preco-ponta {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Rebaixa Linha Gato — Preço Ponta</h1>
+      <p>Consulte os produtos em rebaixa, desconto percentual e valores atualizados</p>
+    </header>
+
+    <div class="controles">
+      <input id="busca" type="text" placeholder="Buscar por código, SKU ou descrição..." />
+      <select id="linha">
+        <option value="TODAS">Todas as linhas</option>
+        <option value="FBN">FBN</option>
+        <option value="FCN">FCN</option>
+        <option value="FHN">FHN</option>
+      </select>
+      <select id="ordenacao">
+        <option value="padrao">Ordem da tabela</option>
+        <option value="maior_desc">Maior desconto (%)</option>
+        <option value="menor_preco">Menor preço ponta (R$)</option>
+      </select>
+    </div>
+
+    <div id="contador" class="contador"></div>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const produtos = [
+      { codigo: "98067", descricao: "ACC FBN KIT PERSIAN 1,5KG", sku: "20200305", precoPonta: 136.90, descontoPct: 13.27, precoAnterior: 155.06 },
+      { codigo: "98381", descricao: "ACC FBN MAINE COON 4KG", sku: "20200120", precoPonta: 239.88, descontoPct: 32.42, precoAnterior: 317.65 },
+      { codigo: "98071", descricao: "ACC FBN PERSIAN 7,5KG", sku: "20200108", precoPonta: 359.00, descontoPct: 21.70, precoAnterior: 436.89 },
+      { codigo: "98836", descricao: "ACC FCN APPETITE CONTROL 1.5KG", sku: "21101105", precoPonta: 143.88, descontoPct: 8.53, precoAnterior: 156.15 },
+      { codigo: "99254", descricao: "ACC FCN APPETITE CONTROL 3KG", sku: "21101107", precoPonta: 199.90, descontoPct: 30.69, precoAnterior: 261.24 },
+      { codigo: "98835", descricao: "ACC FCN APPETITE CONTROL 400G", sku: "21101102", precoPonta: 41.88, descontoPct: 8.01, precoAnterior: 45.24 },
+      { codigo: "99256", descricao: "ACC FCN DENTAL CARE 1,5KG", sku: "21101205", precoPonta: 143.88, descontoPct: 8.53, precoAnterior: 156.15 },
+      { codigo: "99255", descricao: "ACC FCN DENTAL CARE 400G", sku: "21101202", precoPonta: 41.88, descontoPct: 8.01, precoAnterior: 45.24 },
+      { codigo: "98309", descricao: "ACC FCN DIGESTIVE CARE 1,5KG", sku: "21100005", precoPonta: 143.88, descontoPct: 8.53, precoAnterior: 156.15 },
+      { codigo: "99250", descricao: "ACC FCN DIGESTIVE CARE 3KG", sku: "21100007", precoPonta: 199.90, descontoPct: 30.69, precoAnterior: 261.24 },
+      { codigo: "98376", descricao: "ACC FCN DIGESTIVE CARE 400G", sku: "21100002", precoPonta: 41.88, descontoPct: 8.01, precoAnterior: 45.24 },
+      { codigo: "99251", descricao: "ACC FCN HAIR&SKIN 3KG", sku: "21100807", precoPonta: 199.90, descontoPct: 30.69, precoAnterior: 261.24 },
+      { codigo: "99252", descricao: "ACC FCN HAIRBALL 3KG", sku: "21100907", precoPonta: 199.90, descontoPct: 30.69, precoAnterior: 261.24 },
+      { codigo: "99253", descricao: "ACC FCN LIGHT 3KG", sku: "21101007", precoPonta: 199.90, descontoPct: 30.69, precoAnterior: 261.24 },
+      { codigo: "98079", descricao: "ACC FHN HAIR & SKIN CARE 1,5KG", sku: "20100805", precoPonta: 143.88, descontoPct: 8.53, precoAnterior: 156.15 },
+      { codigo: "98081", descricao: "ACC FHN HAIRBALL CARE 1,5KG", sku: "20100905", precoPonta: 143.88, descontoPct: 8.53, precoAnterior: 156.15 },
+      { codigo: "98080", descricao: "ACC FHN HAIRBALL CARE 400G", sku: "20100902", precoPonta: 41.88, descontoPct: 8.01, precoAnterior: 45.24 },
+      { codigo: "98077", descricao: "ACC FHN LIGHT 1,5KG", sku: "20101005", precoPonta: 143.88, descontoPct: 8.53, precoAnterior: 156.15 },
+      { codigo: "98078", descricao: "ACC FHN LIGHT 7,5KG", sku: "20101008", precoPonta: 359.00, descontoPct: 24.31, precoAnterior: 446.28 },
+      { codigo: "98063", descricao: "ACC FHN CASTRADOS 1,5KG", sku: "20101105", precoPonta: 114.90, descontoPct: 5.29, precoAnterior: 120.98 },
+      { codigo: "98062", descricao: "ACC FHN CASTRADOS 400G", sku: "20101102", precoPonta: 34.90, descontoPct: 0.82, precoAnterior: 35.19 },
+      { codigo: "98383", descricao: "ACC FHN CASTRADOS 4KG", sku: "20100320", precoPonta: 209.90, descontoPct: 29.12, precoAnterior: 271.01 },
+      { codigo: "98171", descricao: "ACC FHN CASTRADOS 7+ 1,5KG", sku: "20101405", precoPonta: 119.90, descontoPct: 5.86, precoAnterior: 126.93 },
+      { codigo: "98601", descricao: "ACC FHN CASTRADOS 7+ 4KG", sku: "20101420", precoPonta: 219.90, descontoPct: 29.36, precoAnterior: 284.46 },
+      { codigo: "98060", descricao: "ACC FHN EXIGENT 1,5KG", sku: "20100205", precoPonta: 114.90, descontoPct: 5.29, precoAnterior: 120.98 },
+      { codigo: "98586", descricao: "ACC FHN EXIGENT 10,1KG", sku: "20100210", precoPonta: 399.00, descontoPct: 19.03, precoAnterior: 474.94 },
+      { codigo: "98059", descricao: "ACC FHN EXIGENT 400G", sku: "20100202", precoPonta: 34.90, descontoPct: 0.82, precoAnterior: 35.19 },
+      { codigo: "98377", descricao: "ACC FHN EXIGENT 4KG", sku: "20100220", precoPonta: 209.90, descontoPct: 29.12, precoAnterior: 271.01 },
+      { codigo: "98028", descricao: "ACC FHN FIT 7,5KG", sku: "20100308", precoPonta: 299.00, descontoPct: 28.47, precoAnterior: 384.12 },
+      { codigo: "98044", descricao: "ACC FHN IND 1,5KG", sku: "20100405", precoPonta: 114.90, descontoPct: 5.29, precoAnterior: 120.98 },
+      { codigo: "98043", descricao: "ACC FHN IND 400G", sku: "20100402", precoPonta: 34.90, descontoPct: 0.82, precoAnterior: 35.19 },
+      { codigo: "98184", descricao: "ACC FHN KIT STERILI 1,5KG", sku: "20101205", precoPonta: 114.90, descontoPct: 12.95, precoAnterior: 129.78 },
+      { codigo: "98183", descricao: "ACC FHN KIT STERILI 400G", sku: "20101202", precoPonta: 34.90, descontoPct: 8.01, precoAnterior: 37.70 },
+      { codigo: "98052", descricao: "ACC FHN KITTEN 1,5KG", sku: "20100505", precoPonta: 114.90, descontoPct: 12.95, precoAnterior: 129.78 },
+      { codigo: "98587", descricao: "ACC FHN KITTEN 10,1KG", sku: "20100110", precoPonta: 399.00, descontoPct: 22.89, precoAnterior: 490.32 },
+      { codigo: "98051", descricao: "ACC FHN KITTEN 400G", sku: "20100502", precoPonta: 34.90, descontoPct: 8.01, precoAnterior: 37.70 },
+      { codigo: "98378", descricao: "ACC FHN KITTEN 4KG", sku: "20100120", precoPonta: 209.90, descontoPct: 34.20, precoAnterior: 281.68 },
+      { codigo: "98588", descricao: "ACC FHN KITTEN STERILISED 4KG", sku: "20101220", precoPonta: 209.90, descontoPct: 34.20, precoAnterior: 281.68 },
+      { codigo: "98190", descricao: "ACC FHN MOTHER BABY 1,5KG", sku: "20101705", precoPonta: 114.90, descontoPct: 12.95, precoAnterior: 129.78 },
+      { codigo: "98189", descricao: "ACC FHN MOTHER BABY 400G", sku: "20101702", precoPonta: 34.90, descontoPct: 8.01, precoAnterior: 37.70 },
+      { codigo: "99343", descricao: "ACC FHN MOTHER BABY 4KG", sku: "20101720", precoPonta: 209.90, descontoPct: 34.20, precoAnterior: 281.68 },
+      { codigo: "98055", descricao: "ACC FHN SENSIBLE 1,5KG", sku: "20100705", precoPonta: 114.90, descontoPct: 5.29, precoAnterior: 120.98 },
+      { codigo: "98054", descricao: "ACC FHN SENSIBLE 400G", sku: "20100702", precoPonta: 34.90, descontoPct: 0.82, precoAnterior: 35.19 },
+      { codigo: "98382", descricao: "ACC FHN SENSIBLE 4KG", sku: "20100420", precoPonta: 209.90, descontoPct: 29.12, precoAnterior: 271.01 },
+      { codigo: "98056", descricao: "ACC FHN SENSIBLE 7,5KG", sku: "20100708", precoPonta: 299.00, descontoPct: 32.03, precoAnterior: 394.76 },
+      { codigo: "98599", descricao: "ACC FHN STERILI 10,1KG", sku: "20101110", precoPonta: 399.00, descontoPct: 19.03, precoAnterior: 474.94 },
+      { codigo: "98169", descricao: "ACC FHN STERILI 12+ 1,5KG", sku: "20101505", precoPonta: 129.90, descontoPct: 6.86, precoAnterior: 138.81 },
+      { codigo: "98168", descricao: "ACC FHN STERILI 12+ 400G", sku: "20101502", precoPonta: 38.48, descontoPct: 4.92, precoAnterior: 40.37 },
+      { codigo: "99442", descricao: "ACC FHN STERILI 12+ 4KG", sku: "20101520", precoPonta: 219.90, descontoPct: 35.42, precoAnterior: 297.79 }
+    ];
+
+    const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const fmtPct = (v) => v.toFixed(2).replace(".", ",") + "%";
+
+    const grid = document.getElementById("grid");
+    const busca = document.getElementById("busca");
+    const linha = document.getElementById("linha");
+    const ordenacao = document.getElementById("ordenacao");
+    const contador = document.getElementById("contador");
+
+    function render() {
+      const termo = busca.value.trim().toLowerCase();
+      const linhaSel = linha.value;
+      const ordSel = ordenacao.value;
+
+      let lista = produtos.filter((p) => {
+        const matchTexto =
+          p.descricao.toLowerCase().includes(termo) ||
+          p.sku.toLowerCase().includes(termo) ||
+          p.codigo.toLowerCase().includes(termo);
+        const matchLinha = linhaSel === "TODAS" || p.descricao.toUpperCase().includes(linhaSel);
+        return matchTexto && matchLinha;
+      });
+
+      if (ordSel === "maior_desc") lista.sort((a, b) => b.descontoPct - a.descontoPct);
+      if (ordSel === "menor_preco") lista.sort((a, b) => a.precoPonta - b.precoPonta);
+
+      contador.textContent = `${lista.length} produto(s) exibido(s)`;
+
+      grid.innerHTML = lista.map((p) => `
+        <div class="card">
+          <div class="img-box">
+            <span class="badge-desc">-${fmtPct(p.descontoPct)}</span>
+            <img
+              src="${p.codigo}.png"
+              alt="${p.descricao}"
+              onerror="this.src='${p.codigo}.jpg'; this.onerror=null;"
+            />
+          </div>
+          <div class="corpo">
+            <div class="meta">Cód: ${p.codigo} • SKU: ${p.sku}</div>
+            <div class="nome">${p.descricao}</div>
+            <div class="preco-ant">Anterior: ${fmtBRL(p.precoAnterior)}</div>
+            <div class="preco-ponta">${fmtBRL(p.precoPonta)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    busca.addEventListener("input", render);
+    linha.addEventListener("change", render);
+    ordenacao.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
