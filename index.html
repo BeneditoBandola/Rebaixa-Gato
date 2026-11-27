@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rebaixa Linha Gato — Preço Ponta (SP / MG)</title>
+  <title>Rebaixa Linha Gato — Preço Ponta (MG / SP)</title>
   <style>
     :root {
+      /* Padrão: Minas Gerais (MG) nas cores principais da marca */
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -20,16 +21,17 @@
       --uf-badge-text: #991b1b;
     }
 
-    body.uf-mg {
-      --bg: #ecfdf5;
+    body.uf-sp {
+      /* São Paulo (SP): variação sutil dentro da identidade vermelha */
+      --bg: #fff7f5;
       --card: #ffffff;
-      --text: #064e3b;
-      --muted: #4b635c;
-      --accent: #047857;
-      --green: #065f46;
-      --border: #a7f3d0;
-      --uf-badge-bg: #d1fae5;
-      --uf-badge-text: #065f46;
+      --text: #1e1b1b;
+      --muted: #6b5e5e;
+      --accent: #991b1b;
+      --green: #15803d;
+      --border: #fecdd3;
+      --uf-badge-bg: #ffe4e6;
+      --uf-badge-text: #881337;
     }
 
     * { box-sizing: border-box; }
@@ -100,6 +102,7 @@
       padding: 4px 10px;
       border-radius: 999px;
       letter-spacing: 0.02em;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     header p {
@@ -127,6 +130,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      transition: border-color 0.25s ease;
     }
 
     .barra-uf-texto {
@@ -160,15 +164,15 @@
     }
 
     .btn-uf.ativo-sp {
-      background: #dc2626;
+      background: #991b1b;
       color: #ffffff;
-      box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+      box-shadow: 0 1px 3px rgba(153, 27, 27, 0.35);
     }
 
     .btn-uf.ativo-mg {
-      background: #047857;
+      background: #dc2626;
       color: #ffffff;
-      box-shadow: 0 1px 3px rgba(4, 120, 87, 0.35);
+      box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
     }
 
     .aviso {
@@ -291,7 +295,7 @@
     }
   </style>
 </head>
-<body class="uf-sp">
+<body class="uf-mg">
   <div class="container">
     <header>
       <div class="header-info">
@@ -304,7 +308,7 @@
         <div>
           <div class="titulo-linha">
             <h1>Rebaixa Linha Gato — Preço Ponta</h1>
-            <span id="uf-indicador" class="uf-indicador">TABELA SP</span>
+            <span id="uf-indicador" class="uf-indicador">TABELA MG</span>
           </div>
           <p>Consulte os produtos em rebaixa, desconto percentual e valores atualizados</p>
         </div>
@@ -321,8 +325,8 @@
     <div class="barra-uf">
       <span class="barra-uf-texto">Selecione o estado para consultar os preços:</span>
       <div class="botoes-uf" role="group" aria-label="Selecionar estado">
-        <button id="btn-sp" type="button" class="btn-uf ativo-sp">São Paulo (SP)</button>
-        <button id="btn-mg" type="button" class="btn-uf">Minas Gerais (MG)</button>
+        <button id="btn-sp" type="button" class="btn-uf">São Paulo (SP)</button>
+        <button id="btn-mg" type="button" class="btn-uf ativo-mg">Minas Gerais (MG)</button>
       </div>
     </div>
 
@@ -402,7 +406,7 @@
       { codigo: "99442", descricao: "ACC FHN STERILI 12+ 4KG", sku: "20101520", precoPontaSP: 219.90, precoAnteriorSP: 297.79, precoPontaMG: 230.88, precoAnteriorMG: 312.66, descontoPct: 35.42 }
     ];
 
-    let estadoAtual = "SP";
+    let estadoAtual = "MG";
 
     const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const fmtPct = (v) => v.toFixed(2).replace(".", ",") + "%";
@@ -418,18 +422,18 @@
 
     function definirEstado(uf) {
       estadoAtual = uf;
-      if (uf === "MG") {
-        document.body.classList.remove("uf-sp");
-        document.body.classList.add("uf-mg");
-        btnMG.classList.add("ativo-mg");
-        btnSP.classList.remove("ativo-sp");
-        ufIndicador.textContent = "TABELA MG";
-      } else {
+      if (uf === "SP") {
         document.body.classList.remove("uf-mg");
         document.body.classList.add("uf-sp");
         btnSP.classList.add("ativo-sp");
         btnMG.classList.remove("ativo-mg");
         ufIndicador.textContent = "TABELA SP";
+      } else {
+        document.body.classList.remove("uf-sp");
+        document.body.classList.add("uf-mg");
+        btnMG.classList.add("ativo-mg");
+        btnSP.classList.remove("ativo-sp");
+        ufIndicador.textContent = "TABELA MG";
       }
       render();
     }
