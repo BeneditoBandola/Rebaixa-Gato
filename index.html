@@ -342,6 +342,9 @@
         <option value="FCN">FCN</option>
         <option value="FHN">FHN</option>
       </select>
+      <select id="peso">
+        <option value="TODOS">Todos os pesos</option>
+      </select>
       <select id="ordenacao">
         <option value="padrao">Ordem da tabela</option>
         <option value="maior_desc">Maior desconto (%)</option>
@@ -411,14 +414,45 @@
     const fmtBRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const fmtPct = (v) => v.toFixed(2).replace(".", ",") + "%";
 
+    function extrairPeso(descricao) {
+      const m = descricao.toUpperCase().match(/(\d+(?:[.,]\d+)?)\s*(KG|G)\b/);
+      if (!m) return null;
+      const num = parseFloat(m[1].replace(",", "."));
+      const unidade = m[2].toLowerCase();
+      const gramas = unidade === "kg" ? Math.round(num * 1000) : Math.round(num);
+      const label = `${m[1].replace(".", ",")}${unidade}`;
+      return { gramas, label };
+    }
+
+    produtos.forEach((p) => {
+      p.pesoInfo = extrairPeso(p.descricao);
+    });
+
     const grid = document.getElementById("grid");
     const busca = document.getElementById("busca");
     const linha = document.getElementById("linha");
+    const pesoSelect = document.getElementById("peso");
     const ordenacao = document.getElementById("ordenacao");
     const contador = document.getElementById("contador");
     const btnSP = document.getElementById("btn-sp");
     const btnMG = document.getElementById("btn-mg");
     const ufIndicador = document.getElementById("uf-indicador");
+
+    function popularPesos() {
+      const mapa = new Map();
+      produtos.forEach((p) => {
+        if (p.pesoInfo && !mapa.has(p.pesoInfo.label)) {
+          mapa.set(p.pesoInfo.label, p.pesoInfo.gramas);
+        }
+      });
+      const ordenados = Array.from(mapa.entries()).sort((a, b) => a[1] - b[1]);
+      ordenados.forEach(([label]) => {
+        const opt = document.createElement("option");
+        opt.value = label;
+        opt.textContent = label.toUpperCase();
+        pesoSelect.appendChild(opt);
+      });
+    }
 
     function definirEstado(uf) {
       estadoAtual = uf;
@@ -441,6 +475,7 @@
     function render() {
       const termo = busca.value.trim().toLowerCase();
       const linhaSel = linha.value;
+      const pesoSel = pesoSelect.value;
       const ordSel = ordenacao.value;
 
       let lista = produtos.filter((p) => {
@@ -449,7 +484,8 @@
           p.sku.toLowerCase().includes(termo) ||
           p.codigo.toLowerCase().includes(termo);
         const matchLinha = linhaSel === "TODAS" || p.descricao.toUpperCase().includes(linhaSel);
-        return matchTexto && matchLinha;
+        const matchPeso = pesoSel === "TODOS" || (p.pesoInfo && p.pesoInfo.label === pesoSel);
+        return matchTexto && matchLinha && matchPeso;
       });
 
       if (ordSel === "maior_desc") lista.sort((a, b) => b.descontoPct - a.descontoPct);
@@ -461,7 +497,8 @@
         });
       }
 
-      contador.textContent = `${lista.length} produto(s) exibido(s) • Preços ${estadoAtual}`;
+      const sufixoPeso = pesoSel !== "TODOS" ? ` • Peso ${pesoSel.toUpperCase()}` : "";
+      contador.textContent = `${lista.length} produto(s) exibido(s) • Preços ${estadoAtual}${sufixoPeso}`;
 
       grid.innerHTML = lista.map((p) => {
         const precoPonta = estadoAtual === "MG" ? p.precoPontaMG : p.precoPontaSP;
@@ -499,7 +536,9 @@
     btnMG.addEventListener("click", () => definirEstado("MG"));
     busca.addEventListener("input", render);
     linha.addEventListener("change", render);
+    pesoSelect.addEventListener("change", render);
     ordenacao.addEventListener("change", render);
+    popularPesos();
     render();
   </script>
 </body>
