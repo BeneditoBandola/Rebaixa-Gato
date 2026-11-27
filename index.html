@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rebaixa Linha Gato — Consulta de Preço Ponta</title>
+  <title>Rebaixa Linha Gato — Preço Ponta</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -13,6 +13,9 @@
       --accent: #dc2626;
       --green: #15803d;
       --border: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #78350f;
     }
 
     * { box-sizing: border-box; }
@@ -36,7 +39,28 @@
       border-top: 4px solid var(--accent);
       border-radius: 12px;
       padding: 20px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .logo-minassal {
+      height: 68px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
 
     header h1 {
@@ -48,6 +72,25 @@
       margin: 0;
       color: var(--muted);
       font-size: 0.95rem;
+    }
+
+    .banner-gato {
+      height: 118px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .aviso {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
     }
 
     .controles {
@@ -159,9 +202,30 @@
 <body>
   <div class="container">
     <header>
-      <h1>Rebaixa Linha Gato — Preço Ponta</h1>
-      <p>Consulte os produtos em rebaixa, desconto percentual e valores atualizados</p>
+      <div class="header-info">
+        <img
+          src="MINASSAL_LOGOS-03.jpg"
+          alt="Minassal Distribuidora"
+          class="logo-minassal"
+          onerror="this.style.display='none';"
+        />
+        <div>
+          <h1>Rebaixa Linha Gato — Preço Ponta</h1>
+          <p>Consulte os produtos em rebaixa, desconto percentual e valores atualizados</p>
+        </div>
+      </div>
+
+      <img
+        src="royal.png"
+        alt="Royal Canin Descontos Imperdíveis"
+        class="banner-gato"
+        onerror="this.style.display='none';"
+      />
     </header>
+
+    <div class="aviso">
+      AVISO IMPORTANTE: Todos os preços sugeridos e descontos são preços de ponta, preços ao consumidor.
+    </div>
 
     <div class="controles">
       <input id="busca" type="text" placeholder="Buscar por código, SKU ou descrição..." />
@@ -270,7 +334,14 @@
             <img
               src="${p.codigo}.png"
               alt="${p.descricao}"
-              onerror="this.src='${p.codigo}.jpg'; this.onerror=null;"
+              onerror="
+                if (!this.dataset.tentouJpg) {
+                  this.dataset.tentouJpg = '1';
+                  this.src = '${p.codigo}.jpg';
+                } else {
+                  this.style.display = 'none';
+                }
+              "
             />
           </div>
           <div class="corpo">
